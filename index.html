@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Maas Supplement online store. Browse products, add to cart and order on WhatsApp.">
+<title>Maas Supplement · Online store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0E1B3D;--deep:#081229;--line:#1F3060;--saffron:#FF9933;--cream:#F5EFE3;--mute:#8D9AB8;--alert:#E8664A;--ok:#4CC38A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--navy);color:var(--cream);font:400 16px/1.45 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+
+header{position:sticky;top:0;z-index:5;background:var(--deep);padding:calc(16px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:800 30px/1 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+h1 em{font-style:normal;color:var(--saffron)}
+.cartBtn{position:relative;padding:10px 14px;border-radius:12px;border:1px solid var(--saffron);background:var(--saffron);color:var(--navy);font-weight:600;cursor:pointer}
+.cartBtn b{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--cream);color:var(--navy);font:800 13px/22px "Barlow Condensed",sans-serif;text-align:center}
+.search{display:block;width:100%;margin-top:12px;padding:12px 14px;background:var(--navy);border:1px solid var(--line);border-radius:12px;font-size:16px}
+.search::placeholder{color:var(--mute)}
+
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:500;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:var(--navy);font-weight:600}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;flex:1}
+.item{display:flex;flex-direction:column;background:var(--deep);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.art{height:110px;display:flex;align-items:center;justify-content:center;font-size:52px;background:var(--line)}
+.body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pname{font-weight:600;font-size:15px;line-height:1.25}
+.pmeta{color:var(--mute);font-size:13px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px}
+.price{font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--saffron);white-space:nowrap}
+.add{padding:8px 12px;border-radius:10px;border:0;background:var(--saffron);color:var(--navy);font-weight:600;cursor:pointer}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--saffron);background:none;color:var(--saffron);font-size:18px;cursor:pointer}
+.qty span{min-width:18px;text-align:center;font-weight:600}
+.empty{grid-column:1/-1;padding:40px 12px;color:var(--mute);text-align:center}
+
+.bar{position:sticky;bottom:0;margin-top:auto;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--deep);border-top:1px solid var(--line)}
+.btn{flex:1;padding:13px 10px;border-radius:12px;border:1px solid var(--saffron);background:var(--saffron);color:var(--navy);font-weight:600;font-size:15px;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.btn.ghost{background:none;border-color:var(--line);color:var(--cream)}
+.btn.full{width:100%;margin-top:12px;padding:15px;font-size:16px}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);opacity:0;pointer-events:none;width:calc(100% - 32px);max-width:480px;background:var(--cream);color:var(--navy);padding:14px 16px;border-radius:12px;font-weight:600;transition:opacity .2s,transform .2s;z-index:12}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.scrim{position:fixed;inset:0;background:rgba(8,18,41,.72);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.scrim.open{display:flex}
+.sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--deep);border-top:2px solid var(--saffron);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font:800 28px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.hint{color:var(--mute);font-size:14px;margin-top:6px}
+.sub{font:800 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin-top:20px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:18px}
+.total b{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--saffron)}
+.none{color:var(--mute);padding:24px 0;text-align:center}
+.addForm{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.addForm input,.addForm select{width:100%;padding:12px;border-radius:10px;background:var(--navy);border:1px solid var(--line);font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{min-height:20px;color:var(--mute);font-size:14px;margin-top:8px}
+.sold{color:var(--alert);font-weight:600}
+.toggle{flex:none;padding:8px 10px;border-radius:10px;border:1px solid var(--alert);background:none;color:var(--alert);font-weight:600;cursor:pointer;white-space:nowrap}
+.toggle.back{border-color:var(--ok);color:var(--ok)}
+
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <h1>Maas <em>Supplement</em></h1>
+      <button class="cartBtn" id="cartBtn" aria-label="Open cart">Cart <b id="cartCount">0</b></button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Search products" aria-label="Search products">
+  </header>
+
+  <nav class="cats" id="cats" aria-label="Categories"></nav>
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <footer class="bar">
+    <button class="btn ghost" id="manageBtn">Manage products</button>
+    <a class="btn" id="contactBtn" target="_blank" rel="noopener">WhatsApp 0333 3313774</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="scrim" id="cartScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <h2 id="cartTitle">Your cart</h2>
+    <div id="cartLines"></div>
+    <div class="total"><span>Total</span><b id="cartTotal">Rs 0</b></div>
+    <a class="btn full" id="orderBtn" target="_blank" rel="noopener">Order on WhatsApp</a>
+    <button class="btn ghost full" id="closeCart">Keep shopping</button>
+  </div>
+</div>
+
+<div class="scrim" id="adminScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <h2 id="adminTitle">Manage products</h2>
+    <p class="hint">Admin password se unlock karein. Sold out karne se product store mein nahi dikhega.</p>
+    <div class="addForm">
+      <input id="adminPass" type="password" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password">
+    </div>
+    <h3 class="sub">Naya product add karein</h3>
+    <div class="addForm">
+      <input id="pName" placeholder="Product name" aria-label="Product name">
+      <div class="row2">
+        <select id="pCat" aria-label="Category"></select>
+        <input id="pPrice" type="number" min="1" placeholder="Price (Rs)" aria-label="Price in Rs">
+      </div>
+      <div class="row2">
+        <input id="pEmoji" placeholder="Emoji (optional)" aria-label="Emoji">
+        <input id="pNote" placeholder="Short note" aria-label="Short note">
+      </div>
+      <button class="btn full" id="addBtn">Add product</button>
+    </div>
+    <div class="msg" id="adminMsg"></div>
+    <h3 class="sub">Saare products</h3>
+    <div id="adminList"></div>
+    <button class="btn ghost full" id="closeAdmin">Close</button>
+  </div>
+</div>
+
+<script>
+/* ===== SETTINGS: yahan apne values daalein ===== */
+const STORE_NAME = "Maas Supplement";
+const STORE_WA = "923333313774"; // 0333 3313774 with country code 92
+const API_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE"; // Apps Script Web App URL (ends with /exec)
+const CATEGORIES = ["All", "Supplements", "Protein", "Vitamins", "Accessories", "Other"];
+/* ============================================== */
+
+const CART_KEY = "maas-supplement-cart-v1";
+const PRODUCTS_KEY = "maas-supplement-products-v1";
+const cart = {};
+let products = [];
+let loaded = false;
+let activeCat = "All";
+let toastTimer = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => "Rs " + Number(n).toLocaleString("en-IN");
+const waLink = (msg) => `https://wa.me/${STORE_WA}?text=${encodeURIComponent(msg)}`;
+const configured = () => API_URL.startsWith("https://");
+
+function showToast(msg) {
+  $("toast").textContent = msg;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+}
+
+/* ---------- Cart (saved on this device) ---------- */
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+    Object.assign(cart, saved);
+  } catch (e) { /* corrupt cart: start empty */ }
+}
+function saveCart() {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* storage blocked */ }
+}
+function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
+function updateCartCount() { $("cartCount").textContent = cartCount(); }
+function pruneCart() {
+  Object.keys(cart).forEach(id => {
+    const p = products.find(x => x.id === Number(id));
+    if (!p || p.soldOut) delete cart[id];
+  });
+  saveCart();
+}
+function changeQty(id, delta) {
+  const next = (cart[id] || 0) + delta;
+  if (next <= 0) delete cart[id]; else cart[id] = next;
+  saveCart();
+  updateCartCount();
+  renderGrid();
+}
+function cartTotal() {
+  return Object.entries(cart).reduce((sum, [id, q]) => {
+    const p = products.find(x => x.id === Number(id));
+    return sum + (p ? p.price * q : 0);
+  }, 0);
+}
+
+/* ---------- Load live products from Google Sheet ---------- */
+async function loadProducts() {
+  if (!configured()) {
+    $("grid").innerHTML = `<div class="empty">Setup pending: index.html mein API_URL set karein.</div>`;
+    return;
+  }
+  try {
+    const res = await fetch(API_URL, { cache: "no-store" });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Load failed");
+    products = data.products;
+    loaded = true;
+    try { localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products)); } catch (e) {}
+  } catch (err) {
+    if (!loaded) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "null");
+        if (saved) { products = saved; loaded = true; }
+      } catch (e) {}
+    }
+    if (!loaded) {
+      $("grid").innerHTML = `<div class="empty">Store abhi load nahi ho raha. Internet check karke page refresh karein.</div>`;
+      return;
+    }
+  }
+  pruneCart();
+  updateCartCount();
+  renderCats();
+  renderGrid();
+  renderAdmin();
+}
+
+/* ---------- Store view ---------- */
+function renderCats() {
+  $("cats").innerHTML = CATEGORIES.map(c =>
+    `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === activeCat}">${esc(c)}</button>`
+  ).join("");
+}
+
+function renderGrid() {
+  if (!loaded) return;
+  const raw = $("search").value;
+  const q = raw.trim().toLowerCase();
+  const shown = products.filter(p =>
+    !p.soldOut &&
+    (activeCat === "All" || p.cat === activeCat) &&
+    (p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+  );
+  if (!shown.length) {
+    $("grid").innerHTML = `<div class="empty">${raw ? `No product “${esc(raw)}”. Dusra naam try karein.` : "Is category mein abhi koi product nahi hai."}</div>`;
+    return;
+  }
+  $("grid").innerHTML = shown.map(p => {
+    const n = cart[p.id] || 0;
+    const action = n
+      ? `<div class="qty">
+           <button data-act="dec" data-id="${p.id}" aria-label="Remove one ${esc(p.name)}">−</button>
+           <span aria-live="polite">${n}</span>
+           <button data-act="inc" data-id="${p.id}" aria-label="Add one ${esc(p.name)}">+</button>
+         </div>`
+      : `<button class="add" data-act="inc" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">Add</button>`;
+    return `<article class="item">
+      <div class="art" aria-hidden="true">${esc(p.emoji)}</div>
+      <div class="body">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="pmeta">${esc(p.note)}</div>
+        <div class="foot"><span class="price">${money(p.price)}</span>${action}</div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+/* ---------- Cart sheet ---------- */
+function orderMessage() {
+  const lines = Object.entries(cart).map(([id, q]) => {
+    const p = products.find(x => x.id === Number(id));
+    return `${q} x ${p.name} (${money(p.price * q)})`;
+  });
+  return `Hi ${STORE_NAME}, I'd like to order:\n${lines.join("\n")}\nTotal: ${money(cartTotal())}`;
+}
+
+function renderCart() {
+  const ids = Object.keys(cart);
+  if (!ids.length) {
+    $("cartLines").innerHTML = `<div class="none">Cart khali hai. Koi product add karein.</div>`;
+    $("orderBtn").style.display = "none";
+  } else {
+    $("cartLines").innerHTML = ids.map(id => {
+      const p = products.find(x => x.id === Number(id));
+      if (!p) return "";
+      return `<div class="line">
+        <div><div class="pname">${esc(p.name)}</div><div class="pmeta">${money(p.price)} each</div></div>
+        <div class="qty">
+          <button data-act="dec" data-id="${p.id}" aria-label="Remove one ${esc(p.name)}">−</button>
+          <span>${cart[id]}</span>
+          <button data-act="inc" data-id="${p.id}" aria-label="Add one ${esc(p.name)}">+</button>
+        </div>
+      </div>`;
+    }).join("");
+    $("orderBtn").style.display = "block";
+    $("orderBtn").href = waLink(orderMessage());
+  }
+  $("cartTotal").textContent = money(cartTotal());
+}
+
+/* ---------- Admin (password checked on the server) ---------- */
+function setAdminMsg(t) { $("adminMsg").textContent = t; }
+
+async function adminCall(payload) {
+  const password = $("adminPass").value.trim() || sessionStorage.getItem("adminPass") || "";
+  if (!password) { setAdminMsg("Pehle admin password likhein."); return false; }
+  if (!configured()) { setAdminMsg("API_URL set nahi hai."); return false; }
+  setAdminMsg("Saving...");
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ password, ...payload })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      sessionStorage.removeItem("adminPass");
+      setAdminMsg(data.error || "Save nahi hua.");
+      return false;
+    }
+    sessionStorage.setItem("adminPass", password);
+    products = data.products;
+    try { localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products)); } catch (e) {}
+    pruneCart();
+    updateCartCount();
+    renderGrid();
+    renderAdmin();
+    setAdminMsg("Saved. Sabhi devices par ab ye change dikhega.");
+    return true;
+  } catch (err) {
+    setAdminMsg("Connection error. Dobara try karein.");
+    return false;
+  }
+}
+
+function renderAdmin() {
+  $("adminList").innerHTML = products.map(p => `
+    <div class="line">
+      <div>
+        <div class="pname">${esc(p.name)}</div>
+        <div class="pmeta">${esc(p.cat)} · ${money(p.price)}${p.soldOut ? ' · <span class="sold">Sold out</span>' : ""}</div>
+      </div>
+      <button class="toggle ${p.soldOut ? "back" : ""}" data-admin="${p.id}">${p.soldOut ? "Back in stock" : "Mark sold out"}</button>
+    </div>`).join("") || `<div class="none">Abhi koi product nahi hai.</div>`;
+}
+
+async function addProduct() {
+  const name = $("pName").value.trim();
+  const price = Number($("pPrice").value);
+  if (!name || !price || price <= 0) { setAdminMsg("Product ka naam aur sahi price likhein."); return; }
+  const ok = await adminCall({
+    action: "add",
+    product: {
+      name,
+      cat: $("pCat").value,
+      price,
+      emoji: $("pEmoji").value.trim() || "💊",
+      note: $("pNote").value.trim() || "New arrival"
+    }
+  });
+  if (ok) {
+    ["pName", "pPrice", "pEmoji", "pNote"].forEach(x => { $(x).value = ""; });
+  }
+}
+
+/* ---------- Events ---------- */
+$("cats").addEventListener("click", (e) => {
+  const chip = e.target.closest("button[data-cat]");
+  if (!chip) return;
+  activeCat = chip.dataset.cat;
+  renderCats();
+  renderGrid();
+});
+
+$("grid").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const id = Number(btn.dataset.id);
+  if (btn.dataset.act === "inc") {
+    const wasEmpty = !cart[id];
+    changeQty(id, 1);
+    if (wasEmpty) showToast(`${products.find(x => x.id === id).name} cart mein add ho gaya`);
+  } else {
+    changeQty(id, -1);
+  }
+});
+
+$("cartLines").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  changeQty(Number(btn.dataset.id), btn.dataset.act === "inc" ? 1 : -1);
+  renderCart();
+});
+
+$("search").addEventListener("input", renderGrid);
+$("cartBtn").addEventListener("click", () => { renderCart(); $("cartScrim").classList.add("open"); });
+$("closeCart").addEventListener("click", () => $("cartScrim").classList.remove("open"));
+$("cartScrim").addEventListener("click", (e) => { if (e.target.id === "cartScrim") $("cartScrim").classList.remove("open"); });
+
+$("manageBtn").addEventListener("click", () => {
+  if (sessionStorage.getItem("adminPass")) $("adminPass").value = sessionStorage.getItem("adminPass");
+  setAdminMsg("");
+  renderAdmin();
+  $("adminScrim").classList.add("open");
+});
+$("closeAdmin").addEventListener("click", () => $("adminScrim").classList.remove("open"));
+$("adminScrim").addEventListener("click", (e) => { if (e.target.id === "adminScrim") $("adminScrim").classList.remove("open"); });
+$("addBtn").addEventListener("click", addProduct);
+$("adminList").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-admin]");
+  if (!btn) return;
+  const p = products.find(x => x.id === Number(btn.dataset.admin));
+  if (p) adminCall({ action: "setSoldOut", id: p.id, soldOut: !p.soldOut });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    $("cartScrim").classList.remove("open");
+    $("adminScrim").classList.remove("open");
+  }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadProducts(); });
+
+/* ---------- Start ---------- */
+$("contactBtn").href = waLink(`Hi ${STORE_NAME}, I have a question.`);
+$("pCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option>${esc(c)}</option>`).join("");
+loadCart();
+updateCartCount();
+renderCats();
+loadProducts();
+setInterval(loadProducts, 60000); // live refresh every minute
+</script>
+</body>
+</html>
